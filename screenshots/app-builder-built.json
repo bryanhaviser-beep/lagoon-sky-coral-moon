@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "THE SOVEREIGN",
+      "hasCanvas": false,
+      "bodyTextLen": 954,
+      "bodyTextHash": "1060b524f341c9aa633cee559a8293c48fa6f43dd2825ff094585147404c7ab0",
+      "bodyTextPrefix": "The Sovereign ENGINEERING STUDIO The Sovereign PRO 55 · cassette",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "THE SOVEREIGN",
+      "hasCanvas": false,
+      "bodyTextLen": 152,
+      "bodyTextHash": "156292119455a521bf12faede888423259b3b4c9c8d46eec3e2d9ff02950c365",
+      "bodyTextPrefix": "The Sovereign ENGINEERING STUDIO The Sovereign PRO 55 · cassette",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}
