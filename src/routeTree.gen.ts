@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SvRelaySplatRouteImport } from './routes/sv-relay.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SvRelaySplatRoute = SvRelaySplatRouteImport.update({
+  id: '/sv-relay/$',
+  path: '/sv-relay/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/sv-relay/$': typeof SvRelaySplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sv-relay/$': typeof SvRelaySplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/sv-relay/$': typeof SvRelaySplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/sv-relay/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/sv-relay/$'
+  id: '__root__' | '/' | '/sv-relay/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SvRelaySplatRoute: typeof SvRelaySplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sv-relay/$': {
+      id: '/sv-relay/$'
+      path: '/sv-relay/$'
+      fullPath: '/sv-relay/$'
+      preLoaderRoute: typeof SvRelaySplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SvRelaySplatRoute: SvRelaySplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

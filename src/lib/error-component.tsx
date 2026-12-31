@@ -1,5 +1,7 @@
+import { usePostHog } from "@posthog/react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
+import { useEffect } from "react";
 
 const FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
 
@@ -10,6 +12,16 @@ function errorMessage(error: unknown): string {
 }
 
 export function AppErrorComponent({ error }: ErrorComponentProps) {
+  const posthog = usePostHog();
+
+  // The router catches render and loader errors, so they never reach
+  // PostHog's window-level exception autocapture.
+  useEffect(() => {
+    // Deferred so that on first load PostHogProvider's init effect runs first.
+    const timer = setTimeout(() => posthog.captureException(error));
+    return () => clearTimeout(timer);
+  }, [posthog, error]);
+
   return (
     <main
       className={

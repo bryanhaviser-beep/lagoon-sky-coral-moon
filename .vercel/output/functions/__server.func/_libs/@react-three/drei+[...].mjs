@@ -1,5 +1,6 @@
 import { i as __toESM, n as __exportAll, t as __commonJSMin } from "../../_runtime.mjs";
-import { a as require_jsx_runtime, o as require_react } from "../@radix-ui/react-collection+[...].mjs";
+import { r as require_react } from "../@posthog/react+[...].mjs";
+import { a as require_jsx_runtime } from "../@radix-ui/react-collection+[...].mjs";
 import { t as _extends } from "../babel__runtime.mjs";
 //#region node_modules/use-sync-external-store/cjs/use-sync-external-store-shim.production.js
 /**

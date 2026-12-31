@@ -15,8 +15,10 @@ import {
   Scan,
   Square,
 } from "lucide-react";
+import { usePostHog } from "@posthog/react";
 
 export function StudioHud() {
+  const posthog = usePostHog();
   const open = useSovereign((s) => s.open);
   const explode = useSovereign((s) => s.explode);
   const play = useSovereign((s) => s.play);
@@ -51,6 +53,7 @@ export function StudioHud() {
           <a
             href="/c4d-generator.py"
             download
+            onClick={() => posthog.capture("generator_downloaded")}
             className="mt-2 inline-block text-[11px] text-accent underline-offset-2 hover:underline"
           >
             Download Cinema 4D generator
@@ -81,9 +84,12 @@ export function StudioHud() {
               <li key={p.id}>
                 <button
                   type="button"
-                  onClick={() =>
-                    setIsolated(isolated === p.id ? null : (p.id as PartId))
-                  }
+                  onClick={() => {
+                    setIsolated(isolated === p.id ? null : (p.id as PartId));
+                    if (isolated !== p.id) {
+                      posthog.capture("assembly_isolated", { part_id: p.id });
+                    }
+                  }}
                   className={cn(
                     "flex w-full flex-col items-start rounded-lg px-3 py-2 text-left transition-colors duration-150",
                     isolated === p.id ? "bg-fg/10 text-fg" : "text-muted hover:bg-fg/6 hover:text-fg",
@@ -120,7 +126,11 @@ export function StudioHud() {
               size="icon"
               variant="primary"
               aria-label={open > 0.95 ? "Close cassette" : "Open cassette"}
-              onClick={() => setPlay(open > 0.5 ? "closing" : "opening")}
+              onClick={() => {
+                const next = open > 0.5 ? "closing" : "opening";
+                setPlay(next);
+                posthog.capture("cassette_playback_toggled", { direction: next });
+              }}
             >
               {play === "opening" || play === "closing" ? (
                 <Square className="size-4" />
@@ -136,6 +146,7 @@ export function StudioHud() {
                 setPlay("idle");
                 setOpen(0);
                 setExplode(0);
+                posthog.capture("studio_view_reset");
               }}
             >
               <RotateCcw className="size-4" />
@@ -144,7 +155,10 @@ export function StudioHud() {
               size="icon"
               variant={cutaway ? "primary" : "outline"}
               aria-label="Section cutaway"
-              onClick={toggleCutaway}
+              onClick={() => {
+                toggleCutaway();
+                posthog.capture("cutaway_toggled", { enabled: !cutaway });
+              }}
             >
               <Scan className="size-4" />
             </Button>
@@ -152,7 +166,10 @@ export function StudioHud() {
               size="icon"
               variant={autoRotate ? "primary" : "outline"}
               aria-label="Auto rotate"
-              onClick={toggleAutoRotate}
+              onClick={() => {
+                toggleAutoRotate();
+                posthog.capture("auto_rotate_toggled", { enabled: !autoRotate });
+              }}
             >
               <Box className="size-4" />
             </Button>
@@ -173,6 +190,11 @@ export function StudioHud() {
                   setPlay("idle");
                   setOpen(v[0] ?? 0);
                 }}
+                onValueCommit={(v) =>
+                  posthog.capture("cassette_angle_adjusted", {
+                    angle_degrees: Math.round((v[0] ?? 0) * 105),
+                  })
+                }
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -186,6 +208,11 @@ export function StudioHud() {
                 step={0.01}
                 value={[explode]}
                 onValueChange={(v) => setExplode(v[0] ?? 0)}
+                onValueCommit={(v) =>
+                  posthog.capture("explode_view_adjusted", {
+                    explode_percent: Math.round((v[0] ?? 0) * 100),
+                  })
+                }
               />
             </label>
           </div>
@@ -196,7 +223,10 @@ export function StudioHud() {
                 key={c.id}
                 size="sm"
                 variant={camera === c.id ? "primary" : "ghost"}
-                onClick={() => setCamera(c.id)}
+                onClick={() => {
+                  setCamera(c.id);
+                  posthog.capture("camera_preset_selected", { camera_preset: c.id });
+                }}
               >
                 {c.label}
               </Button>

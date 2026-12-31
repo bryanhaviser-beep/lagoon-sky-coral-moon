@@ -1,12 +1,13 @@
 import { i as __toESM } from "../_runtime.mjs";
-import { a as require_jsx_runtime, o as require_react } from "../_libs/@radix-ui/react-collection+[...].mjs";
+import { n as usePostHog, r as require_react } from "../_libs/@posthog/react+[...].mjs";
+import { a as require_jsx_runtime } from "../_libs/@radix-ui/react-collection+[...].mjs";
 import { _ as TubeGeometry, a as useFrame, c as CanvasTexture, d as MeshPhysicalMaterial, f as MeshStandardMaterial, g as SRGBColorSpace, h as RepeatWrapping, i as Canvas, l as Curve, m as Plane, n as RoundedBox, o as useThree, p as Object3D, r as OrbitControls, s as BoxGeometry, t as ContactShadows, u as InstancedMesh, v as Vector3 } from "../_libs/@react-three/drei+[...].mjs";
 import { a as Play, i as RotateCcw, n as Square, o as Layers, r as Scan, s as Box } from "../_libs/lucide-react.mjs";
 import { n as clsx, t as cva } from "../_libs/class-variance-authority+clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
 import { i as SliderTrack, n as SliderRange, r as SliderThumb, t as Slider$1 } from "../_libs/@radix-ui/react-slider+[...].mjs";
 import { t as create } from "../_libs/zustand.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-Ans84yfF.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-BQYiL3Q0.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function cn(...inputs) {
@@ -176,6 +177,7 @@ function smoothstep(a, b, x) {
 	return t * t * (3 - 2 * t);
 }
 function StudioHud() {
+	const posthog = usePostHog();
 	const open = useSovereign((s) => s.open);
 	const explode = useSovereign((s) => s.explode);
 	const play = useSovereign((s) => s.play);
@@ -215,6 +217,7 @@ function StudioHud() {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 							href: "/c4d-generator.py",
 							download: true,
+							onClick: () => posthog.capture("generator_downloaded"),
 							className: "mt-2 inline-block text-[11px] text-accent underline-offset-2 hover:underline",
 							children: "Download Cinema 4D generator"
 						})
@@ -249,7 +252,10 @@ function StudioHud() {
 						className: "min-h-0 flex-1 overflow-auto px-1 pb-2",
 						children: PARTS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 							type: "button",
-							onClick: () => setIsolated(isolated === p.id ? null : p.id),
+							onClick: () => {
+								setIsolated(isolated === p.id ? null : p.id);
+								if (isolated !== p.id) posthog.capture("assembly_isolated", { part_id: p.id });
+							},
 							className: cn("flex w-full flex-col items-start rounded-lg px-3 py-2 text-left transition-colors duration-150", isolated === p.id ? "bg-fg/10 text-fg" : "text-muted hover:bg-fg/6 hover:text-fg"),
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "text-sm",
@@ -296,7 +302,11 @@ function StudioHud() {
 									size: "icon",
 									variant: "primary",
 									"aria-label": open > .95 ? "Close cassette" : "Open cassette",
-									onClick: () => setPlay(open > .5 ? "closing" : "opening"),
+									onClick: () => {
+										const next = open > .5 ? "closing" : "opening";
+										setPlay(next);
+										posthog.capture("cassette_playback_toggled", { direction: next });
+									},
 									children: play === "opening" || play === "closing" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "size-4" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Play, { className: "size-4" })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
@@ -307,6 +317,7 @@ function StudioHud() {
 										setPlay("idle");
 										setOpen(0);
 										setExplode(0);
+										posthog.capture("studio_view_reset");
 									},
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RotateCcw, { className: "size-4" })
 								}),
@@ -314,14 +325,20 @@ function StudioHud() {
 									size: "icon",
 									variant: cutaway ? "primary" : "outline",
 									"aria-label": "Section cutaway",
-									onClick: toggleCutaway,
+									onClick: () => {
+										toggleCutaway();
+										posthog.capture("cutaway_toggled", { enabled: !cutaway });
+									},
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scan, { className: "size-4" })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 									size: "icon",
 									variant: autoRotate ? "primary" : "outline",
 									"aria-label": "Auto rotate",
-									onClick: toggleAutoRotate,
+									onClick: () => {
+										toggleAutoRotate();
+										posthog.capture("auto_rotate_toggled", { enabled: !autoRotate });
+									},
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Box, { className: "size-4" })
 								})
 							]
@@ -344,7 +361,8 @@ function StudioHud() {
 									onValueChange: (v) => {
 										setPlay("idle");
 										setOpen(v[0] ?? 0);
-									}
+									},
+									onValueCommit: (v) => posthog.capture("cassette_angle_adjusted", { angle_degrees: Math.round((v[0] ?? 0) * 105) })
 								})]
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 								className: "flex flex-col gap-1",
@@ -356,7 +374,8 @@ function StudioHud() {
 									max: 1,
 									step: .01,
 									value: [explode],
-									onValueChange: (v) => setExplode(v[0] ?? 0)
+									onValueChange: (v) => setExplode(v[0] ?? 0),
+									onValueCommit: (v) => posthog.capture("explode_view_adjusted", { explode_percent: Math.round((v[0] ?? 0) * 100) })
 								})]
 							})]
 						}),
@@ -365,7 +384,10 @@ function StudioHud() {
 							children: CAMERAS.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
 								size: "sm",
 								variant: camera === c.id ? "primary" : "ghost",
-								onClick: () => setCamera(c.id),
+								onClick: () => {
+									setCamera(c.id);
+									posthog.capture("camera_preset_selected", { camera_preset: c.id });
+								},
 								children: c.label
 							}, c.id))
 						})
@@ -525,9 +547,11 @@ function vis(isolated, id) {
 }
 function useSelect(id) {
 	const setSelected = useSovereign((s) => s.setSelected);
+	const posthog = usePostHog();
 	return { onClick: (e) => {
 		e.stopPropagation();
 		setSelected(id);
+		if (e.delta <= 2) posthog.capture("part_inspected", { part_id: id });
 	} };
 }
 function SovereignModel() {
