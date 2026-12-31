@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { usePostHog } from "@posthog/react";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import {
@@ -22,10 +23,13 @@ function vis(isolated: PartId | null, id: PartId) {
 
 function useSelect(id: PartId) {
   const setSelected = useSovereign((s) => s.setSelected);
+  const posthog = usePostHog();
   return {
-    onClick: (e: { stopPropagation: () => void }) => {
+    onClick: (e: { stopPropagation: () => void; delta: number }) => {
       e.stopPropagation();
       setSelected(id);
+      // A large pointer delta is an orbit drag, not a tap on the part.
+      if (e.delta <= 2) posthog.capture("part_inspected", { part_id: id });
     },
   };
 }
@@ -292,7 +296,7 @@ function ChessField({
   sel,
 }: {
   mats: StudioMats;
-  sel: { onClick: (e: { stopPropagation: () => void }) => void };
+  sel: ReturnType<typeof useSelect>;
 }) {
   const dark = useMemo(() => {
     const m = new THREE.InstancedMesh(new THREE.BoxGeometry(D.square - 0.4, 2, D.square - 0.4), mats.walnut, 32);

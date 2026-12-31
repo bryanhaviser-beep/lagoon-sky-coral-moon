@@ -1,6 +1,7 @@
 import { i as __toESM, r as __require, t as __commonJSMin } from "../../_runtime.mjs";
-import { a as require_jsx_runtime, o as require_react } from "../@radix-ui/react-collection+[...].mjs";
+import { r as require_react } from "../@posthog/react+[...].mjs";
 import { r as parseHref } from "../tanstack__history.mjs";
+import { a as require_jsx_runtime } from "../@radix-ui/react-collection+[...].mjs";
 import { b as require_with_selector } from "../@react-three/drei+[...].mjs";
 import { n as require_react_dom } from "../@radix-ui/react-primitive+[...].mjs";
 import { PassThrough, Readable } from "node:stream";
